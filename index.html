@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Countdown</title>
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+    body {
+      background: #000;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+                   "Liberation Mono", "Courier New", monospace;
+    }
+    .wrap {
+      text-align: center;
+      padding: 2rem;
+    }
+    h1 {
+      margin: 0 0 1.5rem 0;
+      font-size: clamp(1.4rem, 5vw, 3rem);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    #timer {
+      font-size: clamp(2.2rem, 12vw, 5.5rem);
+      letter-spacing: 0.08em;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>COUNTDOWN TO COUPING SIF</h1>
+    <div id="timer" aria-live="polite">—</div>
+  </div>
+
+  <script>
+    const timerEl = document.getElementById("timer");
+
+    // Never show true zero:
+    const MIN_MS = 1000; // 1 second
+    const MAX_MS = 99 * 24 * 60 * 60 * 1000; // up to 99 days
+
+    const randInt = (min, max) =>
+      Math.floor(Math.random() * (max - min + 1)) + min;
+
+    const pad2 = (n) => String(n).padStart(2, "0");
+
+    // Start at a random amount of time (>= 5 minutes)
+    let remaining = randInt(5 * 60 * 1000, MAX_MS);
+
+    function format(ms) {
+      ms = Math.max(ms, MIN_MS);
+
+      const totalSeconds = Math.floor(ms / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      const centis = Math.floor((ms % 1000) / 10); // 00–99
+
+      return `${days}d ${pad2(hours)}:${pad2(minutes)}:${pad2(seconds)}.${pad2(centis)}`;
+    }
+
+    function tick() {
+      // Acts like a countdown...
+      remaining -= 137;
+
+      // ...but wobbles randomly so it never "finishes"
+      remaining += randInt(-4000, 7000);
+
+      // When it gets near the end, it "mysteriously" jumps back up
+      if (remaining < 30 * 1000) { // under 30 seconds
+        remaining = randInt(10 * 60 * 1000, MAX_MS); // jump to 10 min–99 days
+      }
+
+      // Keep it bounded
+      if (remaining > MAX_MS) remaining = randInt(MIN_MS, MAX_MS);
+
+      timerEl.textContent = format(remaining);
+    }
+
+    tick();
+    setInterval(tick, 137); // intentionally odd interval for a "random" vibe
+  </script>
+</body>
+</html>
